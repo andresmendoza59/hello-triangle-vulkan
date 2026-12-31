@@ -1,4 +1,0 @@
-/home/andres/projects/vulkan-demo/build/CMakeFiles/vulkan-demo.dir
-/home/andres/projects/vulkan-demo/build/CMakeFiles/vulkan-shaders.dir
-/home/andres/projects/vulkan-demo/build/CMakeFiles/edit_cache.dir
-/home/andres/projects/vulkan-demo/build/CMakeFiles/rebuild_cache.dir
