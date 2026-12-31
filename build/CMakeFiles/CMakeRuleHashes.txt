@@ -1,0 +1,3 @@
+# Hashes of file build rules.
+87aa017f6430e3164542431e33f800c5 /home/andres/projects/vulkan-demo/shaders/slang.spv
+ee79f8225853b85c4557d876451a0456 CMakeFiles/vulkan-shaders
