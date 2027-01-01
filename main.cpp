@@ -78,9 +78,11 @@ private:
 
     void initWindow() {
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-        glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+        glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
 
         window = glfwCreateWindow(WIDTH, HEIGHT, "Vulkan", nullptr, nullptr);
+        glfwSetWindowUserPointer(window, this);
+        glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
     }
 
     void initVulkan() {
@@ -95,6 +97,11 @@ private:
         createCommandPool();
         createCommandBuffers();
         createSyncObjects();
+    }
+
+    static void framebufferResizeCallback(GLFWwindow *window, int width, int height) {
+        auto app = reinterpret_cast<HelloTriangleApplication*>(glfwGetWindowUserPointer(window)); 
+        app->framebufferResized = true;
     }
 
     void createInstance() {
@@ -600,7 +607,7 @@ private:
 
         auto [result, imageIndex] = swapChain.acquireNextImage(UINT64_MAX, *presentCompleteSemaphores[frameIndex], nullptr);
     
-        if (result == vk::Result::eErrorOutOfDateKHR || result = vk::Result::eSuboptimalKHR || framebufferResized) {
+        if (result == vk::Result::eErrorOutOfDateKHR || result == vk::Result::eSuboptimalKHR || framebufferResized) {
             framebufferResized = false;
             recreateSwapChain();
         }
@@ -660,10 +667,21 @@ private:
     }
 
     void recreateSwapChain() {
-       device.waitIdle();
-       cleanupSwapChain();
-       createSwapChain();
-       createImageViews();
+        int width = 0, height = 0;
+        glfwGetFramebufferSize(window, &width, &height);
+
+        while ((width == 0 || height == 0) && !glfwWindowShouldClose(window)) {
+            glfwGetFramebufferSize(window, &width, &height);
+            glfwWaitEvents();
+        }
+        if (glfwWindowShouldClose(window)) {
+            return;
+        }
+
+        device.waitIdle();
+        cleanupSwapChain();
+        createSwapChain();
+        createImageViews();
     }
 
     void cleanupSwapChain() {
